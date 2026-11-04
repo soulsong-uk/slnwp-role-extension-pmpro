@@ -4,15 +4,15 @@ Tags:               paid memberships pro, pmpro, membership, roles, user roles
 Requires at least:  6.5
 Tested up to:       7.1
 Requires PHP:       7.4
-Stable tag:         2.1.10
+Stable tag:         2.1.11
 License:            GPLv2 or later
 License URI:        https://www.gnu.org/licenses/gpl-2.0.html
 
-Sync WordPress roles with Paid Memberships Pro levels. Pick a role per level; members’ roles update on signup, level change, cancellation and expiry.
+An easier way to show or hide PMPro member content: each level provides a WordPress role, ready for your builder's role conditions. Roles stay synced.
 
 == Description ==
 
-SLNWP Role Extension for Paid Memberships Pro syncs WordPress roles to Paid Memberships Pro (PMPro) levels, with a bulk re-sync for existing members.
+Members get a WordPress role for each Paid Memberships Pro level, kept up to date automatically. That makes it easier to show or hide content in page builders, using the role conditions most of them already provide. A bulk re-sync brings existing members into line.
 
 Requires Paid Memberships Pro, available from paidmembershipspro.com (it is not in the WordPress.org plugin directory).
 
@@ -21,6 +21,13 @@ It replaces the official PMPro Roles add-on and fixes these issues with it:
 * Roles were not being updated when a user changed membership level
 * Roles were not being removed on cancellation or expiry
 * The administrator role was being removed when a membership was cancelled
+
+= What You Can Do With Roles =
+
+* **Show or hide content** in your page builder using role conditions
+* **Cover several levels with one role**, so monthly and annual members see the same content
+* **Add new levels without re-editing content**: give them an existing role
+* **Use roles in other tools**, such as menu visibility and role-based plugin features
 
 = Key Features =
 
@@ -136,6 +143,9 @@ Yes — the `customer` role is in the protected list by default so WooCommerce c
 4. The Developers tab: the pmpro_protected_roles filter for adding your own protected roles.
 
 == Changelog ==
+
+= 2.1.11 =
+* Change: Clearer description of what the plugin is for and what you can do with roles
 
 = 2.1.10 =
 * First release on WordPress.org
