@@ -287,8 +287,8 @@
  * columns are each only as wide as their longest entry, up to a cap
  * (fit-content), with header and rows sharing the tracks via subgrid so they
  * stay aligned. pmpro-rm-cols-N is the number of columns the build shows:
- * 3 = ID / Name / Main Role (wporg), 4 adds Interim Role (free), 5 adds Start
- * Date (pro). Below 782px the shared stacked-list rules further down apply
+ * 3 = ID / Name / Main Role (free, wporg), 5 adds Interim Role and Start Date
+ * (pro). Below 782px the shared stacked-list rules further down apply
  * unchanged. */
 @media (min-width: 783px) {
 	.pmpro-rm-config-list {
@@ -298,10 +298,6 @@
 
 	.pmpro-rm-config-list.pmpro-rm-cols-3 {
 		grid-template-columns: max-content fit-content(20rem) fit-content(18rem);
-	}
-
-	.pmpro-rm-config-list.pmpro-rm-cols-4 {
-		grid-template-columns: max-content fit-content(20rem) fit-content(18rem) fit-content(20rem);
 	}
 
 	.pmpro-rm-config-list.pmpro-rm-cols-5 {
@@ -320,7 +316,7 @@
 	}
 }
 
-/* "Pro" label beside a column heading in the free build (Interim Role). */
+/* "Pro" label beside the level editor's Subscription Start Date heading. */
 .pmpro-rm-pro-badge {
 	display: inline-block;
 	margin-left: 6px;

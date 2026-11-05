@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name:       SLNWP Role Extension for Paid Memberships Pro
- * Plugin URI:        https://github.com/soulsong-uk/slnwp-role-extension-pmpro
+ * Plugin URI:        https://wordpress.org/plugins/slnwp-role-extension-pmpro/
  * Description:       Manages WordPress roles in sync with Paid Memberships Pro membership levels. Replaces the official PMPro Roles add-on which had critical bugs around role assignment, removal, and administrator role protection.
- * Version:           2.1.11
+ * Version:           2.2.1
  * Author:            James Harvey
  * Author URI:        https://soulsong.co.uk
  * License:           GPL-2.0+
@@ -16,6 +16,19 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+/*
+ * Only one copy of this plugin may load. Freemius delivers Pro in its own
+ * "-premium" folder, so Pro and the free version can be active side by side,
+ * and loading the same functions twice is a fatal error.
+ *
+ * The rest of this file sits inside the else on purpose: PHP declares top-level
+ * functions before it runs any code, so an early return here would not prevent
+ * that error. Functions inside the else are declared in order as it runs, so
+ * top-level code in it can only call functions declared above that code.
+ */
+if ( defined( 'PMPRO_RM_TIER' ) ) {
+} else {
 
 /**
  * HOW IT WORKS
@@ -128,6 +141,7 @@ function pmpro_rm_activate() {
  */
 function pmpro_rm_deactivate() {
 }
+
 
 /**
  * Whether this plugin's admin notices should show on the current screen:
@@ -353,6 +367,9 @@ function pmpro_rm_sync_page() {
 		// Key stays 'misc' so existing ?tab=misc links keep working.
 		'misc'  => __( 'Developers', 'slnwp-role-extension-pmpro' ),
 	);
+	if ( ! pmpro_rm_is_pro() ) {
+		$tabs['upgrade'] = __( 'Upgrade', 'slnwp-role-extension-pmpro' );
+	}
 
 	// Read-only tab navigation, not a state-changing action - no nonce needed
 	// per WordPress's own security guidance (nonces protect POST-style
@@ -493,6 +510,15 @@ function pmpro_rm_sync_page() {
 							);
 							?>
 						</form>
+						<p class="description">
+							<?php
+							printf(
+								/* translators: %s: "Upgrade to Pro" link. */
+								esc_html__( 'Want to preview changes before they\'re applied? %s', 'slnwp-role-extension-pmpro' ),
+								'<a href="' . esc_url( add_query_arg( array( 'page' => 'pmpro-role-sync', 'tab' => 'upgrade' ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Upgrade to Pro', 'slnwp-role-extension-pmpro' ) . '</a>'
+							);
+							?>
+						</p>
 						<?php endif; ?>
 					</div>
 
@@ -554,11 +580,122 @@ function pmpro_rm_sync_page() {
 			</div>
 		<?php endif; ?>
 
+		<?php if ( 'upgrade' === $active_tab && ! pmpro_rm_is_pro() ) : ?>
+			<?php pmpro_rm_render_upgrade_tab(); ?>
+		<?php endif; ?>
 
 	</div>
 	<?php
 }
 
+/**
+ * Render the free-tier Upgrade admin-page tab: a marketing pitch for Pro,
+ * not a functional feature. Layout: hero + CTA, a Free feature-card grid, a
+ * Pro feature-card grid ("Everything in Free, plus:"), then a repeated CTA —
+ * modeled on DeployGuard's own templates/settings/tab-upgrade.php, adapted
+ * to this plugin's existing bracketed-card admin.css classes instead of
+ * inline styles (so the dark-mode override there can actually win against
+ * them — an inline style="" can't be beaten by a later stylesheet rule
+ * without !important).
+ *
+ * Only lists features this plugin has actually shipped — no promises about
+ * ideas that are not yet built.
+ */
+function pmpro_rm_render_upgrade_tab() {
+	$pro_installed = false;
+	?>
+	<div class="pmpro-rm-card">
+
+		<div class="pmpro-rm-upgrade-hero">
+			<?php if ( $pro_installed ) : ?>
+				<h2><?php esc_html_e( 'Pro is installed: activate your license to unlock it', 'slnwp-role-extension-pmpro' ); ?></h2>
+				<p class="description pmpro-rm-upgrade-lead">
+					<?php esc_html_e( 'Enter the license key from your purchase email on the License page, and everything listed under Pro below switches on straight away. No license key yet? Buy one here.', 'slnwp-role-extension-pmpro' ); ?>
+				</p>
+			<?php else : ?>
+				<h2><?php esc_html_e( 'Take role syncing further with Pro', 'slnwp-role-extension-pmpro' ); ?></h2>
+				<p class="description pmpro-rm-upgrade-lead">
+					<?php esc_html_e( 'Give members a taster first, take a deposit now and start the subscription later, and see who would change before any bulk update is saved.', 'slnwp-role-extension-pmpro' ); ?>
+				</p>
+			<?php endif; ?>
+			<?php pmpro_rm_render_upgrade_buttons(); ?>
+			<?php if ( ! $pro_installed ) : ?>
+				<p class="description pmpro-rm-upgrade-note">
+					<?php esc_html_e( 'Secure checkout by Freemius (opens in a new tab). Your Pro download and license key arrive by email. Install Pro like any other plugin: it replaces this one, and your settings carry over.', 'slnwp-role-extension-pmpro' ); ?>
+				</p>
+			<?php endif; ?>
+		</div>
+
+		<h2 class="pmpro-rm-upgrade-tier-heading"><?php esc_html_e( 'Free', 'slnwp-role-extension-pmpro' ); ?></h2>
+		<p class="description pmpro-rm-upgrade-tier-sub"><?php esc_html_e( 'Everything you need to keep membership roles correct.', 'slnwp-role-extension-pmpro' ); ?></p>
+		<div class="pmpro-rm-upgrade-grid">
+			<?php
+			pmpro_rm_render_upgrade_card( 'dashicons-tag', __( 'A role for every level', 'slnwp-role-extension-pmpro' ), __( 'Choose a WordPress role in each level\'s settings, with no custom code, and members\' roles stay up to date.', 'slnwp-role-extension-pmpro' ) );
+			pmpro_rm_render_upgrade_card( 'dashicons-groups', __( 'One role for several levels', 'slnwp-role-extension-pmpro' ), __( 'Give Gold Monthly, Quarterly and Annual the same role, so all those members see the same content.', 'slnwp-role-extension-pmpro' ) );
+			pmpro_rm_render_upgrade_card( 'dashicons-shield', __( 'Key roles stay safe', 'slnwp-role-extension-pmpro' ), __( 'This plugin never removes administrator, editor, author, contributor, customer or subscriber.', 'slnwp-role-extension-pmpro' ) );
+			pmpro_rm_render_upgrade_card( 'dashicons-admin-users', __( 'Admins keep their access', 'slnwp-role-extension-pmpro' ), __( 'An administrator who is also a member gets membership roles added and removed as normal, and stays an administrator.', 'slnwp-role-extension-pmpro' ) );
+			pmpro_rm_render_upgrade_card( 'dashicons-warning', __( 'A warning about conflicts', 'slnwp-role-extension-pmpro' ), __( 'You\'ll see a warning if the official PMPro Roles add-on is still active, so you can deactivate it.', 'slnwp-role-extension-pmpro' ) );
+			pmpro_rm_render_upgrade_card( 'dashicons-update', __( 'Update existing members in one click', 'slnwp-role-extension-pmpro' ), __( '"Run Sync Now" updates every existing user to match their current membership.', 'slnwp-role-extension-pmpro' ) );
+			?>
+		</div>
+
+		<h2 class="pmpro-rm-upgrade-tier-heading pmpro-rm-upgrade-tier-heading-pro"><?php esc_html_e( 'Pro', 'slnwp-role-extension-pmpro' ); ?></h2>
+		<p class="description pmpro-rm-upgrade-tier-sub"><?php esc_html_e( 'Everything in Free, plus:', 'slnwp-role-extension-pmpro' ); ?></p>
+		<div class="pmpro-rm-upgrade-grid">
+			<?php
+			pmpro_rm_render_upgrade_card( 'dashicons-clock', __( 'Give members a taster first', 'slnwp-role-extension-pmpro' ), __( 'Give members an initial role, such as taster access, then move them on automatically to a new role when the start date arrives.', 'slnwp-role-extension-pmpro' ), true );
+			pmpro_rm_render_upgrade_card( 'dashicons-calendar-alt', __( 'Take a deposit, bill later', 'slnwp-role-extension-pmpro' ), __( 'The first payment secures a member\'s place, and regular billing begins on the date you choose.', 'slnwp-role-extension-pmpro' ), true );
+			pmpro_rm_render_upgrade_card( 'dashicons-visibility', __( 'Bulk-update with confidence', 'slnwp-role-extension-pmpro' ), __( 'See which users would change roles before anything is saved, then apply or cancel.', 'slnwp-role-extension-pmpro' ), true );
+			pmpro_rm_render_upgrade_card( 'dashicons-backup', __( 'Skip the manual follow-up', 'slnwp-role-extension-pmpro' ), __( 'A daily check automatically moves members to their main role if anything gets left out.', 'slnwp-role-extension-pmpro' ), true );
+			?>
+		</div>
+
+		<div class="pmpro-rm-upgrade-cta">
+			<?php pmpro_rm_render_upgrade_buttons(); ?>
+		</div>
+
+	</div>
+	<?php
+}
+
+/**
+ * Echo the Upgrade tab's call-to-action button(s).
+ *
+ * Free: "Upgrade to Pro", which opens the Freemius-hosted checkout for the
+ * Pro plan (product 42025, plan 73108). It always shows the current price,
+ * and Freemius emails the buyer the Pro download + license key.
+ *
+ * Pro installed without a license: "Activate License" (the license page) is
+ * the main step, with "Buy Now" (the same checkout) beside it for anyone
+ * who has the Pro zip but never bought a license. Freemius's own in-admin
+ * pricing page isn't used: it isn't reliably available before activation.
+ */
+function pmpro_rm_render_upgrade_buttons() {
+	$checkout_url = 'https://checkout.freemius.com/plugin/42025/plan/73108/';
+	?>
+	<a href="<?php echo esc_url( $checkout_url ); ?>" target="_blank" rel="noopener noreferrer" class="button button-primary button-hero"><?php esc_html_e( 'Upgrade to Pro', 'slnwp-role-extension-pmpro' ); ?></a>
+	<?php
+}
+
+/**
+ * Echo one Upgrade-tab feature card: a Dashicon, bold title, one-sentence
+ * benefit. $accent renders the Pro-tier tinted/bordered treatment.
+ *
+ * @param string $icon   A dashicons-* class.
+ * @param string $title  Already translated.
+ * @param string $desc   Already translated.
+ * @param bool   $accent Pro-tier styling.
+ */
+function pmpro_rm_render_upgrade_card( $icon, $title, $desc, $accent = false ) {
+	$class = 'pmpro-rm-upgrade-card' . ( $accent ? ' pmpro-rm-upgrade-card-accent' : '' );
+	?>
+	<div class="<?php echo esc_attr( $class ); ?>">
+		<span class="dashicons <?php echo esc_attr( $icon ); ?> pmpro-rm-upgrade-icon"></span>
+		<div class="pmpro-rm-upgrade-card-title"><?php echo esc_html( $title ); ?></div>
+		<p class="description"><?php echo esc_html( $desc ); ?></p>
+	</div>
+	<?php
+}
 
 /**
  * Echo a configured-role list cell: the slug in <code>, plus a warning when
@@ -836,6 +973,23 @@ function pmpro_rm_add_role_slug_field() {
 			<?php esc_html_e( 'Protected roles (listed on the Role Sync page) are not offered here, because this plugin never removes them from members.', 'slnwp-role-extension-pmpro' ); ?>
 		</p>
 	</div>
+	<?php if ( ! pmpro_rm_is_pro() ) : ?>
+	<div class="pmpro-rm-section">
+		<p class="pmpro-rm-field-heading"><?php esc_html_e( 'Subscription Start Date', 'slnwp-role-extension-pmpro' ); ?> <span class="pmpro-rm-pro-badge"><?php esc_html_e( 'Pro', 'slnwp-role-extension-pmpro' ); ?></span></p>
+		<p class="description">
+			<?php esc_html_e( 'Take a deposit now and start the subscription later: the first payment secures a member\'s place, and regular billing begins on the date you choose.', 'slnwp-role-extension-pmpro' ); ?>
+		</p>
+		<p class="description">
+			<?php
+			printf(
+				/* translators: %s: "Upgrade to Pro" link. */
+				esc_html__( 'Pro can also give members an initial role, such as taster access, until that date. %s', 'slnwp-role-extension-pmpro' ),
+				'<a href="' . esc_url( add_query_arg( array( 'page' => 'pmpro-role-sync', 'tab' => 'upgrade' ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Upgrade to Pro', 'slnwp-role-extension-pmpro' ) . '</a>'
+			);
+			?>
+		</p>
+	</div>
+	<?php endif; ?>
 	<?php
 }
 
@@ -1259,3 +1413,5 @@ function pmpro_rm_maybe_assign_role_on_login( $user_login, $user ) {
 // NATIVE SUBSCRIPTION DELAY (no third-party add-on required)
 // ============================================================================
 
+
+} // End of the "only one copy" else at the top of this file.

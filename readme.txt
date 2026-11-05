@@ -4,7 +4,7 @@ Tags:               paid memberships pro, pmpro, membership, roles, user roles
 Requires at least:  6.5
 Tested up to:       7.1
 Requires PHP:       7.4
-Stable tag:         2.1.11
+Stable tag:         2.2.1
 License:            GPLv2 or later
 License URI:        https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ An easier way to show or hide PMPro member content: each level provides a WordPr
 
 == Description ==
 
-Members get a WordPress role for each Paid Memberships Pro level, kept up to date automatically. That makes it easier to show or hide content in page builders, using the role conditions most of them already provide. A bulk re-sync brings existing members into line.
+Members get a WordPress role for each Paid Memberships Pro level, kept up to date automatically. That makes it easier to show or hide content in page builders, using the role conditions most of them already provide. A bulk re-sync updates existing members after you set or change a level's role.
 
 Requires Paid Memberships Pro, available from paidmembershipspro.com (it is not in the WordPress.org plugin directory).
 
@@ -37,6 +37,17 @@ It replaces the official PMPro Roles add-on and fixes these issues with it:
 * **Admin-safe** — users with admin roles get membership roles correctly assigned AND removed without losing their admin role
 * **Conflict detection** — warns if the official PMPro Roles add-on is still active
 * **One-click bulk sync** — a single "Run Sync Now" button under Memberships → Role Sync fixes all existing users immediately
+
+= Free vs Pro =
+
+The free version keeps every member's role right automatically, and fixes existing members in one click. Upgrade to Pro to:
+
+* **Give members an initial role (for example, as taster access)**, then move them on automatically to a new role when the start date arrives
+* **This also allows you to take a deposit now and start the subscription later**: the first payment secures a member's place, and regular billing begins on the date you choose
+* **Bulk-update roles with confidence**: you can preview which users would change roles before anything is saved
+* **Skip the manual follow-up**, with a daily check that automatically moves members to their main role if anything gets left out
+
+**[Upgrade to Pro →](https://checkout.freemius.com/plugin/42025/plan/73108/)**
 
 = How It Works =
 
@@ -109,6 +120,10 @@ Both roles are handled correctly. The membership role is assigned and removed as
 
 Go to **Memberships → Role Sync** and click **Run Sync Now**. This is safe to run at any time.
 
+= I changed a level's role. Do members lose the old one? =
+
+Only if another level still uses it. Otherwise it stays, because this plugin only removes roles currently set on a level. Remove it with a role editor if you need to.
+
 = How do I add a role to the protected list? =
 
 Add a filter to your theme's `functions.php`:
@@ -139,10 +154,21 @@ Yes — the `customer` role is in the protected list by default so WooCommerce c
 
 1. Choose the WordPress Role for a membership level, in the level's own settings.
 2. The About tab: how roles are kept in sync, and every level's configured role at a glance.
-3. The Sync tab: bring all existing members into line in one click, with the protected roles that are never removed.
+3. The Sync tab: update all existing members in one click, with the protected roles that are never removed.
 4. The Developers tab: the pmpro_protected_roles filter for adding your own protected roles.
+5. The Upgrade tab: what you get with Pro, such as taster access, taking a deposit now and billing later, and previewing bulk updates.
 
 == Changelog ==
+
+= 2.2.1 =
+* Fix: Installing Pro while the free version is active no longer causes a fatal error; Pro now replaces the free version and keeps your settings
+* Fix: Removed an upgrade notice that was showing next to Pro updates
+
+= 2.2.0 =
+* Change: The free version now shows what Pro adds, with a clearer Upgrade tab written around what you can do
+
+= 2.1.12 =
+* Change: Clearer wording on bulk re-sync, and a new FAQ on what happens to a level's old role
 
 = 2.1.11 =
 * Change: Clearer description of what the plugin is for and what you can do with roles
