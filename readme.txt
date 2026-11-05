@@ -4,7 +4,7 @@ Tags:               paid memberships pro, pmpro, membership, roles, user roles
 Requires at least:  6.5
 Tested up to:       7.1
 Requires PHP:       7.4
-Stable tag:         2.2.1
+Stable tag:         2.2.2
 License:            GPLv2 or later
 License URI:        https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -159,6 +159,9 @@ Yes — the `customer` role is in the protected list by default so WooCommerce c
 5. The Upgrade tab: what you get with Pro, such as taster access, taking a deposit now and billing later, and previewing bulk updates.
 
 == Changelog ==
+
+= 2.2.2 =
+* Security: Pro's Freemius SDK updated to 2.13.5, which includes security fixes
 
 = 2.2.1 =
 * Fix: Installing Pro while the free version is active no longer causes a fatal error; Pro now replaces the free version and keeps your settings
